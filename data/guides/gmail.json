@@ -1,0 +1,488 @@
+{
+ "name": "Gmail",
+ "domain": "gmail.com",
+ "officialDomains": [
+  "google.com"
+ ],
+ "summary": "What your agent does with mail decides everything. Sending only needs a review of about 10 business days. Reading, drafting or changing mail needs a review of about 6 weeks, plus a security assessment every year if the data touches your servers.",
+ "ownApp": {
+  "managed": "yes",
+  "text": "Composio has a managed Gmail app, so you can launch without Google's review. Register your own when you want your name on Google's consent screen or your own quota. Start the review before you need it."
+ },
+ "nextAction": {
+  "label": "Open the Google Cloud audience page",
+  "url": "https://console.cloud.google.com/auth/audience",
+  "why": "Decide your scopes first. That one choice moves the wait from two weeks to two months."
+ },
+ "paths": [
+  {
+   "id": "send",
+   "label": "Send email only",
+   "scopes": [
+    "gmail.send"
+   ],
+   "answer": "The short path. One sensitive scope, about two weeks of review and no security assessment. If your agent only sends, do not ask for anything else.",
+   "stages": [
+    {
+     "name": "Test users",
+     "reach": "self",
+     "limit": "100 named people, reconnecting every 7 days",
+     "gate": {
+      "kind": "none",
+      "text": "Leave the app in Testing and add people by email.",
+      "handsOn": {
+       "text": "30 to 45 minutes",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "test100",
+      "seven"
+     ]
+    },
+    {
+     "name": "Early customers, unverified",
+     "reach": "some",
+     "limit": "100 people in total, ever, behind a warning screen",
+     "gate": {
+      "kind": "switch",
+      "text": "Press Publish app.",
+      "handsOn": {
+       "text": "5 minutes",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "cap"
+     ]
+    },
+    {
+     "name": "Everyone",
+     "reach": "all",
+     "limit": "No user cap and no warning screen",
+     "gate": {
+      "kind": "review",
+      "text": "Brand check, then sensitive-scope review.",
+      "handsOn": {
+       "text": "1 to 2 days of preparation",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "2 to 3, then 10 business days. Google calls these estimates.",
+       "days": 19,
+       "basis": "stated"
+      }
+     },
+     "claims": [
+      "times",
+      "send"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "read",
+   "label": "Read, draft or organise mail",
+   "scopes": [
+    "gmail.readonly",
+    "gmail.compose",
+    "gmail.modify"
+   ],
+   "answer": "Test today with up to 100 people. For everyone else, plan six to seven weeks for Google, plus the time a security assessor needs, which nobody publishes.",
+   "stages": [
+    {
+     "name": "Test users",
+     "reach": "self",
+     "limit": "100 named people, reconnecting every 7 days",
+     "gate": {
+      "kind": "none",
+      "text": "Leave the app in Testing and add people by email.",
+      "handsOn": {
+       "text": "30 to 45 minutes",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "test100",
+      "seven"
+     ]
+    },
+    {
+     "name": "Early customers, unverified",
+     "reach": "some",
+     "limit": "100 people in total, ever, behind a warning screen",
+     "gate": {
+      "kind": "switch",
+      "text": "Press Publish app.",
+      "handsOn": {
+       "text": "5 minutes",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "cap"
+     ]
+    },
+    {
+     "name": "Everyone",
+     "reach": "all",
+     "limit": "No user cap. Reassessed every year.",
+     "gate": {
+      "kind": "review",
+      "text": "Brand check, restricted-scope review, then a security assessment by an outside assessor.",
+      "handsOn": {
+       "text": "1 to 3 weeks of work, more without existing security practices",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "About 6 weeks, plus the assessment. The assessor's time is not published.",
+       "days": null,
+       "atLeast": 45,
+       "basis": "unknown"
+      }
+     },
+     "claims": [
+      "times",
+      "annual",
+      "server"
+     ]
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Choose the smallest scope that works",
+   "owner": "you",
+   "detail": "gmail.send is reviewed as sensitive. gmail.compose sounds just as harmless but is restricted, because it can manage drafts. Dropping one scope can remove the security assessment completely.",
+   "time": "30 minutes",
+   "claims": [
+    "send",
+    "restricted"
+   ]
+  },
+  {
+   "title": "Use separate projects for testing and production",
+   "owner": "you",
+   "detail": "The 100-person cap lasts for the life of a project and cannot be reset. Do not spend it on your own tests.",
+   "time": "15 minutes",
+   "claims": [
+    "cap"
+   ]
+  },
+  {
+   "title": "Create the consent screen and the web client",
+   "owner": "agent",
+   "detail": "An agent can write the exact values. You type them into Google Cloud, because Google ties the project to your account.",
+   "time": "30 minutes",
+   "link": {
+    "label": "Google Cloud branding page",
+    "url": "https://console.cloud.google.com/auth/branding"
+   },
+   "kit": {
+    "label": "Values to enter",
+    "kind": "text",
+    "body": "App name: {{app}}\nHome page: {{site}}\nPrivacy policy: {{site}}/privacy\nAuthorized redirect URI: {{redirect}}\nUser type: External\nPublishing status: Testing\n\nThe home page and privacy policy must be public and on the same domain."
+   },
+   "claims": [
+    "seven"
+   ]
+  },
+  {
+   "title": "Put the Limited Use statement on your site",
+   "owner": "agent",
+   "detail": "Reviewers look for it. An agent can draft the wording, and you confirm that it is true. AI products need extra care: Google does not allow this data to train general models.",
+   "time": "30 minutes",
+   "kit": {
+    "label": "Privacy text to adapt",
+    "kind": "text",
+    "body": "{{app}} follows the Google API Services User Data Policy, including its Limited Use requirements.\n\n{{company}} uses Gmail data only to provide the features you asked for in {{app}}. We do not sell it, use it for advertising, or use it to train general AI models. You can ask us to delete it at any time.\n\nCheck every sentence against what your product really does before you publish it."
+   },
+   "claims": [
+    "ai"
+   ]
+  },
+  {
+   "title": "Pass the brand check",
+   "owner": "you",
+   "detail": "Prove that you own the domain in Search Console, then press Verify Branding. You cannot ask for scope review until this is published.",
+   "time": "2 to 3 business days",
+   "claims": [
+    "times"
+   ]
+  },
+  {
+   "title": "Record the demo video",
+   "owner": "you",
+   "detail": "Show the consent screen in English, your app name, the client ID in the address bar, and each scope being used. An agent can write the script. A person has to record it. Upload it to YouTube as Unlisted.",
+   "time": "2 hours",
+   "claims": [
+    "video"
+   ]
+  },
+  {
+   "title": "Submit and answer Google's emails",
+   "owner": "provider",
+   "detail": "The clock stops whenever Google is waiting for you. Make sure the developer contact address is one that somebody reads every day.",
+   "time": "About 10 business days or 6 weeks",
+   "claims": [
+    "times"
+   ]
+  },
+  {
+   "title": "Complete the security assessment",
+   "owner": "you",
+   "detail": "Google tells you when to start. You choose an approved assessor and agree the price with them. Google itself charges nothing. Ask two or three assessors for a quote and a date in week one, not week six.",
+   "time": "Not published",
+   "paths": [
+    "read"
+   ],
+   "claims": [
+    "annual",
+    "cost"
+   ]
+  }
+ ],
+ "blockers": [
+  {
+   "when": "Users have to reconnect every week",
+   "then": "The app is still in Testing, where access ends after seven days. Publish the app. You will see the warning screen until you are verified, but connections last.",
+   "claims": [
+    "seven"
+   ]
+  },
+  {
+   "when": "You hit 100 users before approval",
+   "then": "New people cannot connect. Existing ones keep working. A new project does not solve it, because the same rules apply. For a company customer, their Google Workspace admin can mark your app as trusted, which lifts the test-user cap and the seven-day limit for their users.",
+   "claims": [
+    "cap",
+    "trusted"
+   ]
+  },
+  {
+   "when": "A verified app shows the warning again",
+   "then": "Your code is asking for a scope that was not approved. Compare the scopes in your sign-in link with the approved list.",
+   "claims": [
+    "cap"
+   ]
+  },
+  {
+   "when": "Connections break after a password change",
+   "then": "Google can end refresh tokens that hold Gmail scopes when the password changes. Detect the failure and show a reconnect button.",
+   "claims": [
+    "password"
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "test100",
+   "text": "In Testing, only 100 named test users can connect.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://support.google.com/cloud/answer/15549945?hl=en",
+    "quote": "up to 100 test users"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "seven",
+   "text": "In Testing, access and refresh tokens end after 7 days.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.google.com/identity/protocols/oauth2",
+    "quote": "refresh token expiring in 7 days"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "cap",
+   "text": "Unverified apps stop at 100 new users. The cap covers the whole life of the project and cannot be reset.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://support.google.com/cloud/answer/15549945?hl=en",
+    "quote": "cannot be reset or changed"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "send",
+   "text": "gmail.send is a sensitive scope, not a restricted one.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+    "quote": "gmail.send Send email on your behalf"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "restricted",
+   "text": "gmail.readonly, gmail.compose and gmail.modify are all restricted scopes.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://support.google.com/cloud/answer/13464325?hl=en",
+    "quote": "auth/gmail.compose"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "times",
+   "text": "Google estimates 2-3 business days for the brand check, 10 business days for sensitive scopes and 6 weeks for restricted scopes.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+    "quote": "these estimates are not guaranteed"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "annual",
+   "text": "Apps with restricted scopes must be checked again, with a security assessment, at least every 12 months.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+    "quote": "at least every 12 months"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "server",
+   "text": "The assessment is required when restricted data is stored on or sent through your servers.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+    "quote": "store restricted scope data on servers"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "cost",
+   "text": "Google charges nothing for the assessment. You agree the price with the assessor.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+    "quote": "Google does not charge the developer any fees"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "ai",
+   "text": "Google user data may not be used to train general or foundational AI models.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+    "quote": "may not be used to train or improve foundational"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "video",
+   "text": "The demo video goes on YouTube as Unlisted and must show the whole consent flow.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+    "quote": "set Visibility as Unlisted"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "trusted",
+   "text": "A Google Workspace admin who marks your app as Trusted lifts the 100-test-user cap and the 7-day limit for their own users.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview",
+    "quote": "marks an app as Trusted"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "password",
+   "text": "A password change can end refresh tokens that contain Gmail scopes.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.google.com/identity/protocols/oauth2",
+    "quote": "refresh token contains Gmail scopes"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "disc",
+   "text": "Google's sign-in server does not advertise self-registration, so an agent cannot create this app for you.",
+   "kind": "tested",
+   "evidence": {
+    "url": "https://accounts.google.com/.well-known/openid-configuration",
+    "quote": "token_endpoint"
+   },
+   "status": "tested",
+   "why": "We called https://accounts.google.com/.well-known/openid-configuration on 2026-12-25."
+  },
+  {
+   "id": "effort",
+   "text": "Hands-on work is about 2 days for sending only, and 1 to 3 weeks if you need the security assessment.",
+   "kind": "estimate",
+   "status": "estimate",
+   "why": "Our estimate. No provider publishes this."
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "How long and how much is the security assessment?",
+   "how": "Google does not publish either. Ask two or three approved assessors for a quote and a start date before you submit for review."
+  },
+  {
+   "question": "Which assurance level will you get?",
+   "how": "One Google page describes levels AL1 and AL2, and its FAQ still says Tier 2 and Tier 3. Google decides from your scopes and user count. Ask in the verification email thread."
+  }
+ ],
+ "slug": "gmail",
+ "origin": "checked",
+ "checkedAt": "2026-12-25",
+ "probes": [
+  {
+   "name": "Sign-in discovery",
+   "url": "https://accounts.google.com/.well-known/openid-configuration",
+   "result": "no",
+   "finding": "Live. No registration endpoint, so the app has to be made by hand in Google Cloud.",
+   "at": "2026-12-25T14:10:00Z"
+  }
+ ]
+}

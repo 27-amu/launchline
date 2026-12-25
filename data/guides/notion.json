@@ -1,0 +1,308 @@
+{
+ "name": "Notion",
+ "domain": "notion.com",
+ "officialDomains": [
+  "notion.com",
+  "notion.so"
+ ],
+ "summary": "Open to every customer from day one. The security review you may have read about applies to a Marketplace listing, and listing is optional. Two choices cannot be changed later, so make them carefully.",
+ "ownApp": {
+  "managed": "yes",
+  "text": "Composio has a managed Notion app, so you can launch without one. Making your own takes under an hour and puts your name on the page picker, so many teams will want to do it early."
+ },
+ "fastLane": {
+  "text": "If your agent can use Notion through MCP, it may not need a registered app. Notion's MCP sign-in server advertises self-registration.",
+  "claims": [
+   "mcp"
+  ]
+ },
+ "nextAction": {
+  "label": "Open Notion's developer portal",
+  "url": "https://app.notion.com/developers/connections",
+  "why": "Switch to the workspace that should own the connection before you press New connection."
+ },
+ "paths": [
+  {
+   "id": "public",
+   "label": "Any Notion workspace",
+   "scopes": [
+    "read content",
+    "update content",
+    "insert content"
+   ],
+   "answer": "No review and no user cap that we found. Each person connects for themselves and picks the pages your agent may see.",
+   "stages": [
+    {
+     "name": "Your workspace",
+     "reach": "self",
+     "limit": "Your own pages",
+     "gate": {
+      "kind": "none",
+      "text": "Create an OAuth connection.",
+      "handsOn": {
+       "text": "15 to 20 minutes",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "noreview"
+     ]
+    },
+    {
+     "name": "Any workspace",
+     "reach": "all",
+     "limit": "No cap found in the docs",
+     "gate": {
+      "kind": "switch",
+      "text": "Set Installable in to Any workspace when you create it.",
+      "handsOn": {
+       "text": "Same form",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "noreview",
+      "scope"
+     ]
+    },
+    {
+     "name": "Notion Marketplace",
+     "reach": "all",
+     "limit": "People can find you inside Notion",
+     "gate": {
+      "kind": "review",
+      "text": "Security and listing review.",
+      "handsOn": {
+       "text": "Half a day",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "Could not confirm",
+       "days": null,
+       "basis": "unknown"
+      },
+      "optional": true
+     },
+     "claims": [
+      "listing"
+     ]
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Choose the owning workspace",
+   "owner": "you",
+   "detail": "The workspace you are in when you create the connection owns it for good. Use a company workspace, not a personal one.",
+   "time": "5 minutes",
+   "claims": [
+    "scope"
+   ]
+  },
+  {
+   "title": "Create the connection with Any workspace",
+   "owner": "you",
+   "detail": "In the portal choose New connection, then OAuth. Set Installable in to Any workspace. If you pick selected workspaces by mistake, you have to start again with a new connection.",
+   "time": "10 minutes",
+   "kit": {
+    "label": "Values to enter",
+    "kind": "text",
+    "body": "Name: {{app}}\nAuthentication method: OAuth\nRedirect URI: {{redirect}}\nInstallable in: Any workspace"
+   },
+   "claims": [
+    "scope"
+   ]
+  },
+  {
+   "title": "Turn on only the capabilities you use",
+   "owner": "agent",
+   "detail": "Capabilities take the place of scopes here. An agent can read your code and tell you which ones you need. You set them on the Configuration tab.",
+   "time": "5 minutes",
+   "claims": []
+  },
+  {
+   "title": "Handle the token exchange",
+   "owner": "agent",
+   "detail": "Notion wants the client ID and secret as HTTP Basic authentication. A refresh returns a new refresh token as well, so save both.",
+   "time": "1 hour of code",
+   "claims": [
+    "basic",
+    "refresh"
+   ]
+  },
+  {
+   "title": "Teach people to pick the right pages",
+   "owner": "agent",
+   "detail": "Most \"the agent can't see my page\" reports come from the page picker. Tell people to choose a parent page, because that shares everything under it.",
+   "time": "30 minutes",
+   "claims": [
+    "picker"
+   ]
+  },
+  {
+   "title": "List on the Marketplace if you want to be found there",
+   "owner": "provider",
+   "detail": "Optional. You cannot edit a listing while it is under review, so check it well first.",
+   "time": "Could not confirm",
+   "link": {
+    "label": "How listing works",
+    "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing"
+   },
+   "claims": [
+    "listing"
+   ]
+  }
+ ],
+ "blockers": [
+  {
+   "when": "The agent connects but finds nothing",
+   "then": "The person did not share the page, or does not have full access to it. Send them back through the connect link to add pages.",
+   "claims": [
+    "picker"
+   ]
+  },
+  {
+   "when": "A teammate of a connected customer cannot use it",
+   "then": "Connections belong to one person. Each teammate has to connect separately.",
+   "claims": [
+    "each"
+   ]
+  },
+  {
+   "when": "You need the Marketplace but chose selected workspaces",
+   "then": "That setting is permanent. Create a new connection and move people across before you have many of them.",
+   "claims": [
+    "scope"
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "noreview",
+   "text": "You can start connecting people as soon as the credentials are set. No Marketplace review is needed.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.notion.com/guides/authorization/overview",
+    "quote": "Marketplace submission or review is not required"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "listing",
+   "text": "The security review applies before a Marketplace listing, and you can run a public connection without one.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+    "quote": "use a public connection without listing it"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "scope",
+   "text": "The installation scope is set at creation and cannot be changed. Neither can the owning workspace.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+    "quote": "Installation scope is set once"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "each",
+   "text": "Each person in a workspace has to connect separately.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.notion.com/guides/authorization/overview",
+    "quote": "only that user is able to interact"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "picker",
+   "text": "People can only share pages they have full access to.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.notion.com/guides/authorization/overview",
+    "quote": "page picker only displays pages"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "refresh",
+   "text": "A refresh returns a new access token and a new refresh token.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.notion.com/guides/authorization/overview",
+    "quote": "a new access token and a new refresh token"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "basic",
+   "text": "The token request uses HTTP Basic authentication.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.notion.com/guides/authorization/overview",
+    "quote": "authorized using HTTP Basic Authentication"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "mcp",
+   "text": "Notion's MCP sign-in server advertises a registration endpoint and accepts clients without a secret.",
+   "kind": "tested",
+   "evidence": {
+    "url": "https://mcp.notion.com/.well-known/oauth-authorization-server",
+    "quote": "registration_endpoint"
+   },
+   "status": "tested",
+   "why": "We called https://mcp.notion.com/.well-known/oauth-authorization-server on 2026-12-25."
+  },
+  {
+   "id": "effort",
+   "text": "About two to three hours in total, including code.",
+   "kind": "estimate",
+   "status": "estimate",
+   "why": "Our estimate. No provider publishes this."
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "How long does a Marketplace review take?",
+   "how": "Notion's page has this exact question in its FAQ, but the answer did not load for us. Open the listing page in your own browser and expand it."
+  }
+ ],
+ "slug": "notion",
+ "origin": "checked",
+ "checkedAt": "2026-12-25",
+ "probes": [
+  {
+   "name": "MCP sign-in server",
+   "url": "https://mcp.notion.com/.well-known/oauth-authorization-server",
+   "result": "yes",
+   "finding": "Advertises a registration endpoint, and clients without a secret are allowed. We read the page but did not register a client.",
+   "at": "2026-12-25T14:10:00Z"
+  }
+ ]
+}

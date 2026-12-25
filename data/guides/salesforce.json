@@ -1,0 +1,300 @@
+{
+ "name": "Salesforce",
+ "domain": "salesforce.com",
+ "officialDomains": [
+  "salesforce.com"
+ ],
+ "summary": "Many older tutorials are out of date. New connected apps are switched off by default, so you build an External Client App and ship it as a package. Salesforce does not have to approve you first, but an admin at every customer has to install it.",
+ "ownApp": {
+  "managed": "yes",
+  "text": "Composio has a managed Salesforce app. Its docs say custom instances, such as a private Salesforce subdomain, need your own OAuth app. Either way, expect to involve the customer's admin."
+ },
+ "nextAction": {
+  "label": "Get a free Developer Edition org",
+  "url": "https://developer.salesforce.com/signup",
+  "why": "You need an org that you will keep, because your app's credentials live in it."
+ },
+ "paths": [
+  {
+   "id": "customers",
+   "label": "Connect customers' orgs",
+   "scopes": [
+    "api",
+    "refresh_token"
+   ],
+   "answer": "No provider queue, but one admin per customer and real packaging work. Budget a few days for the first package, then an onboarding call for each customer.",
+   "stages": [
+    {
+     "name": "Your own org",
+     "reach": "self",
+     "limit": "One org",
+     "gate": {
+      "kind": "none",
+      "text": "Create an External Client App in a Developer Edition org.",
+      "handsOn": {
+       "text": "1 to 2 hours",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "disabled"
+     ]
+    },
+    {
+     "name": "Customers, one at a time",
+     "reach": "all",
+     "limit": "An admin installs it in each org",
+     "gate": {
+      "kind": "customer-admin",
+      "text": "Package the app and have the customer's admin install it.",
+      "handsOn": {
+       "text": "2 to 4 days for your first package",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "Depends on each customer's admin",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "package",
+      "blocked"
+     ]
+    },
+    {
+     "name": "Salesforce marketplace",
+     "reach": "all",
+     "limit": "Customers can find and install it there",
+     "gate": {
+      "kind": "review",
+      "text": "Partner programme and security review.",
+      "handsOn": {
+       "text": "Not researched",
+       "days": 0,
+       "basis": "unknown"
+      },
+      "wait": {
+       "text": "Could not confirm",
+       "days": null,
+       "basis": "unknown"
+      },
+      "optional": true
+     },
+     "claims": []
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Ignore connected-app tutorials",
+   "owner": "you",
+   "detail": "If a guide tells you to click New Connected App, it was written before Spring '26. Ask for an External Client App instead.",
+   "time": "1 minute",
+   "claims": [
+    "disabled"
+   ]
+  },
+  {
+   "title": "Create the External Client App",
+   "owner": "you",
+   "detail": "In Setup, search for External Client Apps. Turn on OAuth, add your redirect address, and choose the api and refresh_token scopes. An agent can prepare the values, but it needs an org that you signed in to.",
+   "time": "1 hour",
+   "kit": {
+    "label": "Values to enter",
+    "kind": "text",
+    "body": "Name: {{app}}\nCallback URL: {{redirect}}\nScopes:\n  Manage user data via APIs (api)\n  Perform requests at any time (refresh_token, offline_access)\nRequire PKCE: on\nDistribution: Packaged, if customers will install it"
+   },
+   "claims": []
+  },
+  {
+   "title": "Package it with the Salesforce CLI",
+   "owner": "agent",
+   "detail": "This part is all command line and files, so a coding agent can do most of it. Keep the consumer key and secret out of the package. They stay in your long-lived org.",
+   "time": "1 to 2 days",
+   "claims": [
+    "package",
+    "secret"
+   ]
+  },
+  {
+   "title": "Test in a second, unrelated org",
+   "owner": "you",
+   "detail": "Do this before any customer call. Installing can succeed while sign-in still fails, and only a separate org shows that.",
+   "time": "2 hours",
+   "claims": [
+    "crossorg"
+   ]
+  },
+  {
+   "title": "Send the customer's admin a one-page note",
+   "owner": "agent",
+   "detail": "The admin is the approver here, so treat them as your reviewer. Tell them what it reads, what it writes and how to remove it.",
+   "time": "30 minutes",
+   "kit": {
+    "label": "Note to the admin",
+    "kind": "text",
+    "body": "Subject: Installing {{app}} in your Salesforce org\n\nHello,\n\nYour team would like to use {{app}} with Salesforce. Salesforce blocks most apps until an admin installs them, so we need about ten minutes of your time.\n\nWhat to do\n1. Open the install link we sent and install for the users who need it.\n2. In Setup, check the app's policy and choose who may use it.\n3. Ask one user to connect, and tell us if they see an error.\n\nWhat it can do\nIt acts as the person who connects and can only see what that person can see.\n\nTo remove it, uninstall the package in Setup. Access stops straight away.\n\nThank you,\n{{company}}"
+   },
+   "claims": [
+    "blocked"
+   ]
+  }
+ ],
+ "blockers": [
+  {
+   "when": "There is no way to create a connected app",
+   "then": "That is the new default. Use an External Client App. Salesforce Support can turn connected apps back on for one org, but that does not help you ship to customers.",
+   "claims": [
+    "disabled",
+    "support"
+   ]
+  },
+  {
+   "when": "A customer's user is blocked at sign-in",
+   "then": "The app is not installed in their org. Ask the admin to install it. A user with the Approve Uninstalled Connected Apps permission can get past this for testing.",
+   "claims": [
+    "blocked",
+    "perm"
+   ]
+  },
+  {
+   "when": "The package installs but sign-in says cross-org flows are not supported",
+   "then": "Another developer hit this with a packaged app. The reply on Salesforce's community was to check that the installed app points at the OAuth settings in your source org.",
+   "claims": [
+    "crossorg"
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "disabled",
+   "text": "Creating connected apps is restricted as of Spring '26. Salesforce recommends External Client Apps.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developer.salesforce.com/docs/platform/pkg1-dev/guide/connected-apps.html",
+    "quote": "recommend using external client apps instead"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "support",
+   "text": "Salesforce Support can switch connected-app creation back on, once per org.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-auth-connected-app.html",
+    "quote": "one-time process per org"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "package",
+   "text": "External Client Apps are shared with customers as second-generation managed packages.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://trailhead.salesforce.com/content/learn/modules/external-client-app-basics/package-and-distribute-external-client-apps",
+    "quote": "distribute them with second-generation managed packages"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "secret",
+   "text": "The OAuth credentials must stay out of the package, in an org you keep.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://trailhead.salesforce.com/content/learn/modules/external-client-app-basics/package-and-distribute-external-client-apps",
+    "quote": "must not be packaged"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "blocked",
+   "text": "Since September 2025 most users cannot use a connected app that is not installed in their org.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://admin.salesforce.com/blog/2025/get-ready-for-changes-to-connected-app-usage-restrictions",
+    "quote": "no longer be accessible to most users"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "perm",
+   "text": "The Approve Uninstalled Connected Apps permission lets a trusted user get past the block.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://admin.salesforce.com/blog/2025/get-ready-for-changes-to-connected-app-usage-restrictions",
+    "quote": "allows trusted users to self-authorize"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "crossorg",
+   "text": "A developer reported that a packaged app installed correctly, but customer sign-in failed with a cross-org error.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://trailhead.salesforce.com/trailblazer-community/feed/0D5KX00000pNxl60AC",
+    "quote": "Cross-org OAuth flows are not supported"
+   },
+   "status": "secondhand",
+   "why": "Found on trailhead.salesforce.com, but the provider did not write it."
+  },
+  {
+   "id": "disc",
+   "text": "Salesforce's sign-in server lists a registration endpoint. We did not test whether outsiders may use it.",
+   "kind": "tested",
+   "evidence": {
+    "url": "https://login.salesforce.com/.well-known/openid-configuration",
+    "quote": "registration_endpoint"
+   },
+   "status": "tested",
+   "why": "We called https://login.salesforce.com/.well-known/openid-configuration on 2026-12-25."
+  },
+  {
+   "id": "effort",
+   "text": "About a week for a first app that customers can install, then an hour or two for each customer.",
+   "kind": "estimate",
+   "status": "estimate",
+   "why": "Our estimate. No provider publishes this."
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Does the September 2025 block treat External Client Apps the same way?",
+   "how": "The admin notice is about connected apps. Customers install a packaged External Client App anyway, so plan for an admin. Confirm in a second org."
+  },
+  {
+   "question": "How long is the marketplace security review?",
+   "how": "We did not find a current official number. You do not need it to connect customers by install link. Ask your Salesforce partner contact if you want a listing."
+  },
+  {
+   "question": "Can an agent register itself through the advertised endpoint?",
+   "how": "It is listed, but listed is not the same as open. We did not try, because it would create a credential."
+  }
+ ],
+ "slug": "salesforce",
+ "origin": "checked",
+ "checkedAt": "2026-12-25",
+ "probes": [
+  {
+   "name": "Sign-in discovery",
+   "url": "https://login.salesforce.com/.well-known/openid-configuration",
+   "result": "info",
+   "finding": "Live. Lists a registration endpoint and an mcp_api scope. Whether outsiders can register is untested.",
+   "at": "2026-12-25T14:10:00Z"
+  }
+ ]
+}

@@ -1,0 +1,222 @@
+{
+ "type": "object",
+ "properties": {
+  "$schema": {
+   "format": "uri",
+   "type": "string",
+   "const": "https://linear.app/.well-known/oauth-app-manifest.schema.json"
+  },
+  "schemaVersion": {
+   "type": "string",
+   "const": "1.0.0"
+  },
+  "distribution": {
+   "default": "private",
+   "type": "string",
+   "enum": [
+    "private",
+    "public"
+   ]
+  },
+  "display": {
+   "type": "object",
+   "properties": {
+    "description": {
+     "type": "string",
+     "maxLength": 1000
+    },
+    "iconUrl": {
+     "type": "string",
+     "pattern": "^[Hh][Tt][Tt][Pp][Ss]?:\\/\\/",
+     "format": "uri"
+    }
+   },
+   "additionalProperties": false
+  },
+  "developer": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 2,
+     "maxLength": 80
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "oauth": {
+   "type": "object",
+   "properties": {
+    "client_name": {
+     "type": "string",
+     "minLength": 2,
+     "maxLength": 80,
+     "allOf": [
+      {
+       "pattern": "^(?!.*[Ll][Ii][Nn][Ee][Aa][Rr])"
+      },
+      {
+       "pattern": "^(?!.*[Hh][Tt][Tt][Pp][Ss]?:\\/\\/).*$"
+      }
+     ]
+    },
+    "client_uri": {
+     "type": "string",
+     "pattern": "^[Hh][Tt][Tt][Pp][Ss]?:\\/\\/",
+     "format": "uri"
+    },
+    "redirect_uris": {
+     "uniqueItems": true,
+     "maxItems": 32,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[Hh][Tt][Tt][Pp][Ss]?:\\/\\/",
+      "format": "uri"
+     }
+    },
+    "grant_types": {
+     "default": [
+      "authorization_code"
+     ],
+     "uniqueItems": true,
+     "contains": {
+      "const": "authorization_code"
+     },
+     "minItems": 1,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "authorization_code",
+       "client_credentials"
+      ]
+     }
+    }
+   },
+   "required": [
+    "client_name"
+   ],
+   "additionalProperties": false
+  },
+  "webhook": {
+   "type": "object",
+   "properties": {
+    "url": {
+     "type": "string",
+     "maxLength": 1000,
+     "pattern": "^[Hh][Tt][Tt][Pp][Ss]:\\/\\/",
+     "format": "uri"
+    },
+    "enabled": {
+     "default": true,
+     "type": "boolean"
+    },
+    "resourceTypes": {
+     "minItems": 1,
+     "maxItems": 23,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "AgentSessionEvent",
+       "Comment",
+       "CustomerNeed",
+       "Customer",
+       "Cycle",
+       "Document",
+       "Reaction",
+       "FeatureFlagChangeRequest",
+       "AppUserNotification",
+       "InitiativeUpdate",
+       "Initiative",
+       "IssueLabel",
+       "IssueSLA",
+       "Attachment",
+       "Issue",
+       "OAuthAuthorization",
+       "PermissionChange",
+       "ProjectLabel",
+       "ProjectUpdate",
+       "Project",
+       "ReleaseNote",
+       "Release",
+       "User"
+      ]
+     },
+     "uniqueItems": true
+    }
+   },
+   "required": [
+    "url",
+    "resourceTypes"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "schemaVersion",
+  "developer",
+  "oauth"
+ ],
+ "additionalProperties": false,
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "distribution": {
+      "const": "public"
+     }
+    },
+    "required": [
+     "distribution"
+    ]
+   },
+   "then": {
+    "properties": {
+     "oauth": {
+      "required": [
+       "client_uri"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "oauth": {
+      "properties": {
+       "grant_types": {
+        "contains": {
+         "const": "client_credentials"
+        }
+       }
+      },
+      "required": [
+       "grant_types"
+      ]
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "oauth": {
+      "properties": {
+       "redirect_uris": {
+        "minItems": 1
+       }
+      },
+      "required": [
+       "redirect_uris"
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "$comment": "Constraints only, copied for tests from https://linear.app/.well-known/oauth-app-manifest.schema.json on 2026-12-25."
+}

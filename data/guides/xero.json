@@ -1,0 +1,424 @@
+{
+ "name": "Xero",
+ "domain": "xero.com",
+ "officialDomains": [
+  "xero.com"
+ ],
+ "summary": "Free for your first 5 customers. A paid plan takes you to 50 with no review. Beyond that you need certification. There is also a trap on the customer's side: each Xero organisation can only connect five uncertified apps.",
+ "ownApp": {
+  "managed": "no",
+  "text": "Composio does not have a managed Xero app, so you need your own from the first connection. This guide is on the main path, not an upgrade for later."
+ },
+ "nextAction": {
+  "label": "Create an app in Xero's developer portal",
+  "url": "https://developer.xero.com/app/manage",
+  "why": "Free to create, and you can connect Xero's demo company straight away."
+ },
+ "paths": [
+  {
+   "id": "small",
+   "label": "Up to 50 customers",
+   "scopes": [
+    "offline_access",
+    "accounting.contacts",
+    "accounting.settings"
+   ],
+   "answer": "Live today for 5 customers. Pay for the Core plan and you can have 50. No review at either step.",
+   "stages": [
+    {
+     "name": "Demo company",
+     "reach": "self",
+     "limit": "Xero's sample data",
+     "gate": {
+      "kind": "none",
+      "text": "Create the app and connect the demo company.",
+      "handsOn": {
+       "text": "20 minutes",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "tiers"
+     ]
+    },
+    {
+     "name": "First 5 customers",
+     "reach": "some",
+     "limit": "5 connections, 1,000 calls a day each",
+     "gate": {
+      "kind": "switch",
+      "text": "Starter plan, free.",
+      "handsOn": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "tiers",
+      "calls"
+     ]
+    },
+    {
+     "name": "Up to 50 customers",
+     "reach": "some",
+     "limit": "50 connections, 5,000 calls a day each",
+     "gate": {
+      "kind": "switch",
+      "text": "Buy the Core plan: 35 AUD a month plus data charges.",
+      "handsOn": {
+       "text": "10 minutes and a card",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "tiers",
+      "fee",
+      "calls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "large",
+   "label": "More than 50 customers",
+   "scopes": [
+    "offline_access",
+    "accounting.contacts",
+    "accounting.invoices",
+    "accounting.payments"
+   ],
+   "answer": "Start certification when you reach about 10 customers, not 45. It is a review of how your product behaves, so it can send you back to build things.",
+   "stages": [
+    {
+     "name": "Demo company",
+     "reach": "self",
+     "limit": "Xero's sample data",
+     "gate": {
+      "kind": "none",
+      "text": "Create the app and connect the demo company.",
+      "handsOn": {
+       "text": "20 minutes",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "tiers"
+     ]
+    },
+    {
+     "name": "Up to 50 customers",
+     "reach": "some",
+     "limit": "50 connections on Core",
+     "gate": {
+      "kind": "switch",
+      "text": "Buy the Core plan.",
+      "handsOn": {
+       "text": "10 minutes and a card",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "tiers",
+      "fee"
+     ]
+    },
+    {
+     "name": "Up to 1,000 customers",
+     "reach": "all",
+     "limit": "1,000 connections on Plus",
+     "gate": {
+      "kind": "review",
+      "text": "App certification.",
+      "handsOn": {
+       "text": "1 to 2 weeks if features are missing",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "Not published",
+       "days": null,
+       "basis": "unknown"
+      }
+     },
+     "claims": [
+      "cert",
+      "tiers"
+     ]
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Create a web app in the portal",
+   "owner": "you",
+   "detail": "Choose the standard web app with the authorization code flow. New apps use granular scopes, so scope names in older tutorials may not work.",
+   "time": "10 minutes",
+   "kit": {
+    "label": "Values to enter",
+    "kind": "text",
+    "body": "App name: {{app}}\nIntegration type: Web app\nCompany URL: {{site}}\nRedirect URI: {{redirect}}"
+   },
+   "claims": [
+    "granular"
+   ]
+  },
+  {
+   "title": "Ask for offline_access from the start",
+   "owner": "agent",
+   "detail": "Without it, access ends after 30 minutes and there is no way to refresh. Certification needs it as well.",
+   "time": "5 minutes",
+   "claims": [
+    "offline",
+    "thirtymin"
+   ]
+  },
+  {
+   "title": "Ask customers how many uncertified apps they use",
+   "owner": "you",
+   "detail": "Each organisation can connect only five. If they are full, your connection fails for a reason that has nothing to do with you.",
+   "time": "One question on the sales call",
+   "claims": [
+    "five"
+   ]
+  },
+  {
+   "title": "Build the certification features early",
+   "owner": "agent",
+   "detail": "A coding agent can build most of the checklist: show which organisation is connected, offer a disconnect button, notice when someone disconnects inside Xero, and show errors to people.",
+   "time": "1 to 2 days",
+   "link": {
+    "label": "Certification checklist",
+    "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/certification-checkpoints/"
+   },
+   "claims": [
+    "cert"
+   ]
+  },
+  {
+   "title": "Move to Core before customer six",
+   "owner": "you",
+   "detail": "You need a card on file. A higher plan can start later than the day you buy it, so do not leave it to the day customer six signs.",
+   "time": "10 minutes",
+   "claims": [
+    "tiers",
+    "fee"
+   ]
+  },
+  {
+   "title": "Apply for certification",
+   "owner": "provider",
+   "detail": "Apply for the Plus plan from the app's plan page. Partners' guides say you need 10 active customers first.",
+   "time": "Not published",
+   "paths": [
+    "large"
+   ],
+   "claims": [
+    "plus"
+   ]
+  }
+ ],
+ "blockers": [
+  {
+   "when": "A customer cannot connect, and you still have connections left",
+   "then": "Their Xero organisation probably has five uncertified apps already. They have to disconnect one, or wait until you are certified.",
+   "claims": [
+    "five"
+   ]
+  },
+  {
+   "when": "Your plan is AI-related",
+   "then": "Xero changed its developer terms together with the 2026 pricing. Read the current terms on AI use before you build, because other vendors warn that they are strict. We did not review them.",
+   "claims": []
+  },
+  {
+   "when": "Connections die after two months",
+   "then": "Refresh tokens last 60 days without use. Refresh idle customers on a schedule.",
+   "claims": [
+    "sixty"
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "tiers",
+   "text": "Connection limits are 5 on Starter, 50 on Core and 1000 on Plus.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developer.xero.com/pricing",
+    "quote": "Connections (maximum)"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "fee",
+   "text": "Core costs 35 AUD a month, plus a charge for extra data.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developer.xero.com/pricing",
+    "quote": "Monthly Tier Fee"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "five",
+   "text": "Each Xero organisation can connect at most five uncertified apps.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developer.xero.com/documentation/guides/oauth2/limits/",
+    "quote": "maximum of five uncertified apps"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "calls",
+   "text": "The daily limit is 1,000 calls on free plans and 5,000 on paid plans, for each customer.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developer.xero.com/documentation/guides/oauth2/limits/",
+    "quote": "calls per day for free plans"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "cert",
+   "text": "Certification reviews your product against published checkpoints and then moves you to Plus.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/certification-checkpoints/",
+    "quote": "upgraded to the Plus Tier"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "plus",
+   "text": "You apply for Plus, and your app has to pass certification.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developer.xero.com/faq/pricing-and-policy-updates",
+    "quote": "your app will need to pass certification"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "granular",
+   "text": "Apps created since March 2026 use the new granular scopes.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/certification-checkpoints/",
+    "quote": "will use the new granular scopes"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "offline",
+   "text": "offline_access is required for certification.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/certification-checkpoints/",
+    "quote": "offline_access scope is a requirement"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "thirtymin",
+   "text": "Access tokens last 30 minutes.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+    "quote": "Access tokens expire after 30 minutes"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "sixty",
+   "text": "Refresh tokens last 60 days.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+    "quote": "expire after 60 days"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "disc",
+   "text": "Xero's sign-in server is live and does not advertise self-registration.",
+   "kind": "tested",
+   "evidence": {
+    "url": "https://identity.xero.com/.well-known/openid-configuration",
+    "quote": "token_endpoint"
+   },
+   "status": "tested",
+   "why": "We called https://identity.xero.com/.well-known/openid-configuration on 2026-12-25."
+  },
+  {
+   "id": "effort",
+   "text": "About an hour to a first connection. One to two weeks of product work before certification if the checklist features are missing.",
+   "kind": "estimate",
+   "status": "estimate",
+   "why": "Our estimate. No provider publishes this."
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Do you need 10 active customers before certification?",
+   "how": "Guides from other vendors say so. Xero's own partner-steps page now redirects somewhere else, so we could not confirm it there. Ask api@xero.com."
+  },
+  {
+   "question": "How long does certification take?",
+   "how": "Xero does not publish a time. Ask when you apply, and start well before customer 50."
+  }
+ ],
+ "slug": "xero",
+ "origin": "checked",
+ "checkedAt": "2026-12-25",
+ "probes": [
+  {
+   "name": "Sign-in discovery",
+   "url": "https://identity.xero.com/.well-known/openid-configuration",
+   "result": "no",
+   "finding": "Live. No registration endpoint, so the app has to be made in the portal.",
+   "at": "2026-12-25T14:10:00Z"
+  }
+ ]
+}

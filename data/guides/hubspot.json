@@ -1,0 +1,429 @@
+{
+ "name": "HubSpot",
+ "domain": "hubspot.com",
+ "officialDomains": [
+  "hubspot.com"
+ ],
+ "summary": "You can connect real customers this week, up to 25 of them. After that nobody new can install until HubSpot approves a Marketplace listing, and you need three active outside customers before you can apply.",
+ "ownApp": {
+  "managed": "yes",
+  "text": "Composio has a managed HubSpot app, so you can launch on that and leave the 25-install limit on your own app for later. Register your own when you need your name on the install screen or scopes the managed app does not ask for."
+ },
+ "nextAction": {
+  "label": "Open HubSpot's create-an-app guide",
+  "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app",
+  "why": "Choose marketplace or private distribution before you create the project. It decides your limit."
+ },
+ "paths": [
+  {
+   "id": "market",
+   "label": "Anyone can install",
+   "scopes": [
+    "crm.objects.contacts.read",
+    "crm.objects.contacts.write"
+   ],
+   "answer": "25 customers now. Submit your listing early, around customer three, because the whole review can take up to 60 days after the first feedback.",
+   "stages": [
+    {
+     "name": "Test accounts",
+     "reach": "self",
+     "limit": "Developer test accounts do not count toward the cap",
+     "gate": {
+      "kind": "none",
+      "text": "Create a project with the CLI and upload it.",
+      "handsOn": {
+       "text": "1 to 2 hours",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "cap25"
+     ]
+    },
+    {
+     "name": "First customers",
+     "reach": "some",
+     "limit": "25 installs, with a warning screen",
+     "gate": {
+      "kind": "switch",
+      "text": "Send customers the install link.",
+      "handsOn": {
+       "text": "15 minutes",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "cap25",
+      "warn"
+     ]
+    },
+    {
+     "name": "Everyone",
+     "reach": "all",
+     "limit": "No install limit",
+     "gate": {
+      "kind": "review",
+      "text": "Marketplace listing approved. Needs three active outside installs first.",
+      "handsOn": {
+       "text": "2 to 3 days of preparation",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "First review within 10 business days, up to 60 days of back and forth",
+       "days": 74,
+       "basis": "stated"
+      }
+     },
+     "claims": [
+      "three",
+      "time"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "private",
+   "label": "A few named customers",
+   "scopes": [
+    "crm.objects.contacts.read"
+   ],
+   "answer": "Good for a handful of design partners. You add each HubSpot account by hand, up to 10, and there is no review. You cannot grow past that without the other path.",
+   "stages": [
+    {
+     "name": "Test accounts",
+     "reach": "self",
+     "limit": "Developer test accounts do not count",
+     "gate": {
+      "kind": "none",
+      "text": "Create a project with private distribution and OAuth.",
+      "handsOn": {
+       "text": "1 to 2 hours",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "cap10"
+     ]
+    },
+    {
+     "name": "Named customers",
+     "reach": "some",
+     "limit": "10 accounts, added one by one",
+     "gate": {
+      "kind": "switch",
+      "text": "Add each account to the allowlist.",
+      "handsOn": {
+       "text": "5 minutes each",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "cap10"
+     ]
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Choose the distribution type first",
+   "owner": "you",
+   "detail": "Use marketplace if you expect more than 10 customers, even if listing is months away. Private apps stop at 10 named accounts.",
+   "time": "5 minutes",
+   "claims": [
+    "cap25",
+    "cap10"
+   ]
+  },
+  {
+   "title": "Create and upload the project",
+   "owner": "agent",
+   "detail": "This is a command-line flow, so an agent can do most of it: create the project, edit the app settings file and upload. You sign in once with hs account auth.",
+   "time": "1 hour",
+   "link": {
+    "label": "HubSpot's setup guide",
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"
+   },
+   "kit": {
+    "label": "App settings to adapt",
+    "kind": "text",
+    "body": "{\n  \"uid\": \"agent-app\",\n  \"type\": \"app\",\n  \"config\": {\n    \"name\": \"{{app|json}}\",\n    \"description\": \"{{app|json}} works with your HubSpot contacts.\",\n    \"distribution\": \"marketplace\",\n    \"auth\": {\n      \"type\": \"oauth\",\n      \"redirectUrls\": [\"{{redirect|json}}\"],\n      \"requiredScopes\": [\"crm.objects.contacts.read\"],\n      \"optionalScopes\": [\"crm.objects.contacts.write\"]\n    }\n  }\n}"
+   },
+   "claims": [
+    "cli",
+    "https"
+   ]
+  },
+  {
+   "title": "Verify your domain",
+   "owner": "you",
+   "detail": "Add one DNS record. The install warning then shows your verified domain. An agent can tell you the record, but you or whoever runs your DNS must add it.",
+   "time": "15 minutes, then up to 48 hours",
+   "claims": [
+    "dns"
+   ]
+  },
+  {
+   "title": "Connect your first three outside customers",
+   "owner": "you",
+   "detail": "They must be real HubSpot accounts that are not part of your company, with app activity in the past 30 days. Your own accounts do not count.",
+   "time": "As long as your sales take",
+   "paths": [
+    "market"
+   ],
+   "claims": [
+    "three"
+   ]
+  },
+  {
+   "title": "Check the rule for AI connectors",
+   "owner": "you",
+   "detail": "If your app mainly connects HubSpot to an outside AI tool, HubSpot wants user-level permissions, or an app built on its MCP server. Settle this before you write the listing, because it can change how you build.",
+   "time": "30 minutes",
+   "paths": [
+    "market"
+   ],
+   "claims": [
+    "ai"
+   ]
+  },
+  {
+   "title": "Write the listing and submit",
+   "owner": "agent",
+   "detail": "An agent can draft the shared-data table, setup guide and pricing text. Every link must work and be public. You must be a super admin to press Submit, and only one app can be in review at a time.",
+   "time": "1 to 2 days",
+   "paths": [
+    "market"
+   ],
+   "claims": [
+    "one",
+    "time"
+   ]
+  },
+  {
+   "title": "Wait for the review",
+   "owner": "provider",
+   "detail": "HubSpot replies by email. The full process should take no more than 60 days from the first feedback.",
+   "time": "First reply within 10 business days",
+   "paths": [
+    "market"
+   ],
+   "claims": [
+    "time"
+   ]
+  }
+ ],
+ "blockers": [
+  {
+   "when": "You are close to 25 installs and not listed yet",
+   "then": "Submit now if you have three active outside installs. While the review runs, you can connect new customers through Composio's managed HubSpot app instead of yours.",
+   "claims": [
+    "cap25",
+    "three"
+   ]
+  },
+  {
+   "when": "Customers stop at the warning screen",
+   "then": "Unreviewed apps make people type \"I accept the risk\". Tell customers to expect it, and verify your domain to soften it.",
+   "claims": [
+    "warn",
+    "dns"
+   ]
+  },
+  {
+   "when": "The listing is rejected for scopes",
+   "then": "Remove any scope you do not use. HubSpot does not list apps that ask for sensitive-data scopes.",
+   "claims": [
+    "sensitive"
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "cap25",
+   "text": "A marketplace app that is not listed yet is limited to 25 installs. Developer test accounts are not counted.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+    "quote": "limited to 25 installs"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "cap10",
+   "text": "A private OAuth app can be installed in up to 10 accounts that you name.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+    "quote": "up to 10 allowlisted accounts"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "warn",
+   "text": "Unverified apps show a warning, and the person must type a phrase to continue.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+    "quote": "I accept the risk"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "dns",
+   "text": "Domain checks usually finish in an hour but can take up to 48 hours.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+    "quote": "wait up to 48 hours"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "three",
+   "text": "To be listed you need three active installs from outside your company, active in the past 30 days.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+    "quote": "at least three active, unique installs"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "time",
+   "text": "The first review comes within 10 business days. The full process should take no more than 60 days after feedback.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+    "quote": "initial review within 10 business days"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "ai",
+   "text": "AI connectors must use user-level permissions or be built with HubSpot's MCP server.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+    "quote": "require user-level permissions"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "one",
+   "text": "Only one app can be in review at a time.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+    "quote": "only submit one app at a time"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "sensitive",
+   "text": "Listed apps cannot ask for sensitive-data scopes.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+    "quote": "sensitive data scopes"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "https",
+   "text": "Redirect addresses must use HTTPS. Only localhost is exempt, for testing.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/app-configuration",
+    "quote": "Redirect URLs must use HTTPS"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "cli",
+   "text": "Apps are created and uploaded with the HubSpot command-line tool.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app",
+    "quote": "hs project upload"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "dcr",
+   "text": "HubSpot's MCP sign-in server does not advertise self-registration, so an agent cannot sign itself up there.",
+   "kind": "tested",
+   "evidence": {
+    "url": "https://mcp.hubspot.com/.well-known/oauth-authorization-server",
+    "quote": "token_endpoint"
+   },
+   "status": "tested",
+   "why": "We called https://mcp.hubspot.com/.well-known/oauth-authorization-server on 2026-12-25."
+  },
+  {
+   "id": "effort",
+   "text": "About half a day to reach your first customers, plus two to three days for a listing.",
+   "kind": "estimate",
+   "status": "estimate",
+   "why": "Our estimate. No provider publishes this."
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Does an uninstall free up one of the 25 places?",
+   "how": "Developers are asking this in HubSpot's forum and we did not find an official answer. Ask HubSpot support before you rely on it."
+  },
+  {
+   "question": "Is a general agent that uses HubSpot an \"AI connector\"?",
+   "how": "The rule covers apps that primarily connect HubSpot to outside AI tools. Where the line sits is HubSpot's call. Describe your use case to them before you submit."
+  }
+ ],
+ "slug": "hubspot",
+ "origin": "checked",
+ "checkedAt": "2026-12-25",
+ "probes": [
+  {
+   "name": "MCP sign-in server",
+   "url": "https://mcp.hubspot.com/.well-known/oauth-authorization-server",
+   "result": "no",
+   "finding": "Live, but no registration endpoint, and a client secret is required.",
+   "at": "2026-12-25T14:10:00Z"
+  }
+ ]
+}

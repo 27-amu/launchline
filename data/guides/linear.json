@@ -1,0 +1,351 @@
+{
+ "name": "Linear",
+ "domain": "linear.app",
+ "officialDomains": [
+  "linear.app"
+ ],
+ "summary": "You can have a working app today. Linear lets you open its form already filled in, and one setting makes the app installable by other workspaces. We found no review step or user cap in its OAuth docs.",
+ "ownApp": {
+  "managed": "yes",
+  "text": "Composio has a managed Linear app, so you can launch without registering anything. Register your own when you want your name on the consent screen, your own rate limit, or an agent that posts as itself."
+ },
+ "fastLane": {
+  "text": "If your agent can use Linear through MCP, it may not need a registered app at all. Linear's MCP sign-in server advertises self-registration, so a client can sign itself up in code.",
+  "claims": [
+   "mcp",
+   "mcpdoc"
+  ]
+ },
+ "nextAction": {
+  "label": "Open Linear's app form",
+  "url": "https://linear.app/settings/api/applications/new",
+  "why": "Step 2 has a version of this link with your details already filled in."
+ },
+ "paths": [
+  {
+   "id": "user",
+   "label": "Act as the person who connects",
+   "scopes": [
+    "read",
+    "write",
+    "issues:create",
+    "comments:create"
+   ],
+   "answer": "Any customer can connect as soon as you switch the app to public. Everything it does shows up under that person's name.",
+   "stages": [
+    {
+     "name": "Your workspace",
+     "reach": "self",
+     "limit": "Only the workspace that owns the app",
+     "gate": {
+      "kind": "none",
+      "text": "Create the app. Private is the default.",
+      "handsOn": {
+       "text": "10 to 15 minutes",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "dist"
+     ]
+    },
+    {
+     "name": "Any workspace",
+     "reach": "all",
+     "limit": "No cap found in the docs",
+     "gate": {
+      "kind": "switch",
+      "text": "Set distribution to public.",
+      "handsOn": {
+       "text": "1 minute",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "dist"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "app",
+   "label": "Act as an agent with its own identity",
+   "scopes": [
+    "read",
+    "write",
+    "app:assignable",
+    "app:mentionable"
+   ],
+   "answer": "No provider review that we found, but a workspace admin at each customer has to install it. Plan your onboarding around that person.",
+   "stages": [
+    {
+     "name": "Your workspace",
+     "reach": "self",
+     "limit": "Only the workspace that owns the app",
+     "gate": {
+      "kind": "none",
+      "text": "Create the app and authorize with actor=app.",
+      "handsOn": {
+       "text": "15 to 20 minutes",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "dist"
+     ]
+    },
+    {
+     "name": "Any workspace whose admin agrees",
+     "reach": "all",
+     "limit": "One admin approval per customer",
+     "gate": {
+      "kind": "customer-admin",
+      "text": "A workspace admin at the customer completes the install.",
+      "handsOn": {
+       "text": "1 minute for them",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "Depends on their admin",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "admin"
+     ]
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Pick the workspace that will own the app",
+   "owner": "you",
+   "detail": "Every admin of the owning workspace can manage the app and its secret. Linear recommends a separate workspace just for this, so decide before you create anything.",
+   "time": "5 minutes",
+   "claims": [
+    "owner"
+   ]
+  },
+  {
+   "title": "Create the app from a filled-in form",
+   "owner": "agent",
+   "detail": "An agent can build this link for you. You still have to be signed in and press Create, because that step makes a credential in your name.",
+   "time": "2 minutes",
+   "kit": {
+    "label": "Filled-in form link",
+    "kind": "link",
+    "body": "https://linear.app/settings/api/applications/new?distribution=public&developer.name={{company|url}}&oauth.client_name={{app|url}}&oauth.client_uri={{site|url}}&oauth.redirect_uris={{redirect|url}}&oauth.grant_types=authorization_code"
+   },
+   "claims": [
+    "prefill",
+    "name"
+   ]
+  },
+  {
+   "title": "Copy the client ID and secret into your secret store",
+   "owner": "you",
+   "detail": "Do this yourself. Do not paste secrets into a chat with an agent. If one leaks, you can rotate it from the app's settings page.",
+   "time": "2 minutes",
+   "claims": []
+  },
+  {
+   "title": "Store the refresh token every time it changes",
+   "owner": "agent",
+   "detail": "Each refresh returns a new refresh token to use from then on. If two workers refresh at once, one can lose its access. Save both tokens together, behind a lock.",
+   "time": "30 minutes of code",
+   "claims": [
+    "tokens"
+   ]
+  },
+  {
+   "title": "Test with a second workspace before you announce it",
+   "owner": "you",
+   "detail": "A second free workspace proves that other companies can install it. This also settles the open question below about public apps and the directory.",
+   "time": "10 minutes",
+   "claims": [
+    "dir"
+   ]
+  }
+ ],
+ "blockers": [
+  {
+   "when": "The form rejects your app name",
+   "then": "Linear does not allow its own name in yours. Call it \"Acme Agent\", not \"Acme for Linear\".",
+   "claims": [
+    "name"
+   ]
+  },
+  {
+   "when": "A customer sees an admin-only message",
+   "then": "You are using actor=app, which needs a workspace admin. Send the install link to their admin, or use actor=user if your agent does not need its own identity.",
+   "claims": [
+    "admin"
+   ]
+  },
+  {
+   "when": "Connections die after a month of no use",
+   "then": "The refresh token has expired. Refresh on a schedule for idle customers, and show a reconnect button when it fails.",
+   "claims": [
+    "tokens"
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "prefill",
+   "text": "URL parameters can open Linear's app form with your details already filled in.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://linear.app/developers/oauth-app-manifests",
+    "quote": "Create a pre-populated OAuth application by adding allowed URL parameters"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "dist",
+   "text": "Apps are private by default. Setting distribution to public makes them installable by other workspaces.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://linear.app/developers/oauth-app-manifests",
+    "quote": "Allowed values: private, public"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "name",
+   "text": "The app name cannot contain the word Linear.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://linear.app/developers/oauth-app-manifests",
+    "quote": "Must not contain Linear"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "owner",
+   "text": "Every admin in the owning workspace can reach the app, so Linear suggests a separate workspace.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://linear.app/developers/oauth-2-0-authentication",
+    "quote": "each admin user will have access"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "tokens",
+   "text": "Access tokens last 24 hours. Each refresh token lasts 30 days from when it was issued.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://linear.app/developers/oauth-2-0-authentication",
+    "quote": "30 days after issuance"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "admin",
+   "text": "Installing with actor=app needs a workspace admin.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://linear.app/developers/agents",
+    "quote": "admin permissions are required to complete the installation"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "dir",
+   "text": "Linear's agent guide points builders to its integration directory for reaching other workspaces.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://linear.app/developers/agents",
+    "quote": "integration directory"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "mcp",
+   "text": "Linear's MCP sign-in server advertises a registration endpoint and accepts clients without a secret.",
+   "kind": "tested",
+   "evidence": {
+    "url": "https://mcp.linear.app/.well-known/oauth-authorization-server",
+    "quote": "registration_endpoint"
+   },
+   "status": "tested",
+   "why": "We called https://mcp.linear.app/.well-known/oauth-authorization-server on 2026-12-25."
+  },
+  {
+   "id": "mcpdoc",
+   "text": "Linear documents dynamic client registration for its MCP server.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://linear.app/docs/mcp",
+    "quote": "dynamic client registration"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "effort",
+   "text": "About an hour of work in total, most of it on refresh-token handling.",
+   "kind": "estimate",
+   "status": "estimate",
+   "why": "Our estimate. No provider publishes this."
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Can a public app be installed elsewhere before it is listed in the directory?",
+   "how": "The manifest page says public apps are installable by other workspaces. The agent guide says to submit to the directory. We could not test this without an account. Install into a second free workspace to find out."
+  },
+  {
+   "question": "Does Linear ever review a public app?",
+   "how": "We found nothing about it in the OAuth docs, which is not proof. Ask Linear before a large launch."
+  }
+ ],
+ "slug": "linear",
+ "origin": "checked",
+ "checkedAt": "2026-12-25",
+ "probes": [
+  {
+   "name": "MCP sign-in server",
+   "url": "https://mcp.linear.app/.well-known/oauth-authorization-server",
+   "result": "yes",
+   "finding": "Advertises a registration endpoint, and clients without a secret are allowed. We read the page but did not register a client.",
+   "at": "2026-12-25T14:10:00Z"
+  },
+  {
+   "name": "App form schema",
+   "url": "https://linear.app/.well-known/oauth-app-manifest.schema.json",
+   "result": "yes",
+   "finding": "Public schema found. The settings we generate pass it. It is looser than the docs: a redirect address is optional when client_credentials is on.",
+   "at": "2026-12-25T14:10:00Z"
+  }
+ ]
+}

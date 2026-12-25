@@ -1,0 +1,412 @@
+{
+ "name": "LinkedIn",
+ "domain": "linkedin.com",
+ "officialDomains": [
+  "linkedin.com",
+  "learn.microsoft.com"
+ ],
+ "summary": "Two very different apps share one name. Posting for a person is self-serve today. Managing company pages means applying first, as a registered company, and LinkedIn does not say how long it takes to answer.",
+ "ownApp": {
+  "managed": "yes",
+  "text": "Composio has a managed LinkedIn app. Check that its scopes cover your case before you apply for your own. If they do, you may not need to go through LinkedIn's vetting."
+ },
+ "nextAction": {
+  "label": "Open LinkedIn's developer portal",
+  "url": "https://www.linkedin.com/developers/apps",
+  "why": "If you need company pages, create a separate, empty app for it. It must not hold any other product."
+ },
+ "paths": [
+  {
+   "id": "person",
+   "label": "Sign in and post for a person",
+   "scopes": [
+    "openid",
+    "profile",
+    "email",
+    "w_member_social"
+   ],
+   "answer": "Self-serve. Add two products in the portal and any member can connect. You cannot read their feed or messages with these scopes.",
+   "stages": [
+    {
+     "name": "You",
+     "reach": "self",
+     "limit": "Your own account",
+     "gate": {
+      "kind": "none",
+      "text": "Create the app and link it to a company page.",
+      "handsOn": {
+       "text": "30 minutes",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "open"
+     ]
+    },
+    {
+     "name": "Any member",
+     "reach": "all",
+     "limit": "No approval needed",
+     "gate": {
+      "kind": "switch",
+      "text": "Add the two open products on the Products tab.",
+      "handsOn": {
+       "text": "5 minutes",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "open"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pages",
+   "label": "Manage company pages and comments",
+   "scopes": [
+    "r_organization_social",
+    "w_organization_social"
+   ],
+   "answer": "Apply before you build. Approval comes in two rounds, and you need a registered company, a work email and a verified page to pass the first one.",
+   "stages": [
+    {
+     "name": "Development tier",
+     "reach": "some",
+     "limit": "500 calls a day per app, 100 per member",
+     "gate": {
+      "kind": "application",
+      "text": "Access request, reviewed by LinkedIn.",
+      "handsOn": {
+       "text": "Half a day",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "Not published",
+       "days": null,
+       "basis": "unknown"
+      }
+     },
+     "claims": [
+      "legal",
+      "dev500"
+     ]
+    },
+    {
+     "name": "Standard tier",
+     "reach": "all",
+     "limit": "No call limits",
+     "gate": {
+      "kind": "review",
+      "text": "Second form, with a screen recording and test logins.",
+      "handsOn": {
+       "text": "1 to 2 days",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "Not published",
+       "days": null,
+       "basis": "unknown"
+      }
+     },
+     "claims": [
+      "video",
+      "twelve"
+     ]
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Decide which app you need",
+   "owner": "you",
+   "detail": "If your agent posts for people, stop at the open products. If it manages company pages, you need the Community Management product and the rest of these steps.",
+   "time": "10 minutes",
+   "claims": [
+    "open"
+   ]
+  },
+  {
+   "title": "Create a separate app for company pages",
+   "owner": "you",
+   "detail": "Community Management has to be the only product on the app. If the app already has another product, the option is greyed out.",
+   "time": "20 minutes",
+   "paths": [
+    "pages"
+   ],
+   "claims": [
+    "only"
+   ]
+  },
+  {
+   "title": "Get the page verified by a super admin",
+   "owner": "you",
+   "detail": "A super admin of your company page must confirm that the app belongs to it. Find out who that is now. It is often someone in marketing.",
+   "time": "1 day",
+   "paths": [
+    "pages"
+   ],
+   "claims": [
+    "legal"
+   ]
+  },
+  {
+   "title": "Prepare the access request",
+   "owner": "agent",
+   "detail": "An agent can draft the use case. Use a work email, because personal addresses fail. Check LinkedIn's list of restricted uses first.",
+   "time": "2 hours",
+   "kit": {
+    "label": "Use-case draft",
+    "kind": "text",
+    "body": "Company: {{company}}\nWebsite: {{site}}\nPrivacy policy: {{site}}/privacy\n\nWhat we do\n{{app}} helps companies manage their own LinkedIn pages. A page admin connects their account, and {{app}} drafts posts and replies that the admin approves.\n\nWhat data we use\nPosts, comments and statistics for pages the person already manages. We do not collect data about members who have not connected.\n\nEdit this so it describes your real product. LinkedIn checks it against the app."
+   },
+   "paths": [
+    "pages"
+   ],
+   "claims": [
+    "legal",
+    "personal"
+   ]
+  },
+  {
+   "title": "Wait, and watch for a survey",
+   "owner": "provider",
+   "detail": "LinkedIn posts a survey in the portal after you apply. If nobody completes it within 21 days, the request can be closed. Put a reminder in your calendar and check the portal every few days.",
+   "time": "Not published",
+   "paths": [
+    "pages"
+   ],
+   "claims": [
+    "survey"
+   ]
+  },
+  {
+   "title": "Build on the development tier, then upgrade",
+   "owner": "you",
+   "detail": "Record a video of every use case you listed and provide test logins. Apply early, because the second review can take as long as the first.",
+   "time": "Within 12 months",
+   "paths": [
+    "pages"
+   ],
+   "claims": [
+    "twelve",
+    "video"
+   ]
+  },
+  {
+   "title": "Plan for a reconnect every 60 days",
+   "owner": "agent",
+   "detail": "Access tokens last 60 days. Ask people to reconnect a week before that, unless your app has been given refresh tokens.",
+   "time": "1 hour of code",
+   "claims": [
+    "sixty"
+   ]
+  }
+ ],
+ "blockers": [
+  {
+   "when": "The request is rejected",
+   "then": "The review page says to create a new app, because the old one cannot apply again. The support guide says a request marked Insufficient Details can be sent again from the same app. Read the status before you start over.",
+   "claims": [
+    "newapp",
+    "reapply"
+   ]
+  },
+  {
+   "when": "Community Management is greyed out",
+   "then": "The app already has another product or a pending request. Create a new, empty app linked to the same company page.",
+   "claims": [
+    "only"
+   ]
+  },
+  {
+   "when": "You are a solo developer without a company",
+   "then": "This product is only for registered organisations. Use the open products, or a managed app that already has access.",
+   "claims": [
+    "legal"
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "open",
+   "text": "Sign-in and w_member_social (posting for a member) are open to all developers without approval.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+    "quote": "may be added via self-service"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "legal",
+   "text": "Community Management is only for registered legal organisations with a commercial use.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+    "quote": "only available to registered legal organizations"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "personal",
+   "text": "Personal email addresses do not pass vetting.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+    "quote": "Personal email addresses won't pass"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "only",
+   "text": "Community Management must be the only product on the app.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide",
+    "quote": "only product associated with a developer application"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "survey",
+   "text": "LinkedIn creates a survey when you apply, and you have 21 days to complete it.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide",
+    "quote": "within 21 days"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "dev500",
+   "text": "The development tier allows 500 calls a day per app and 100 per member.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/marketing/increasing-access",
+    "quote": "500 API calls for an app"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "twelve",
+   "text": "You have twelve months on the development tier to finish building and testing.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/marketing/increasing-access",
+    "quote": "within twelve months of receiving"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "video",
+   "text": "The standard tier needs a screen recording that shows each use case.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+    "quote": "submit a screen recording of your app"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "newapp",
+   "text": "After a rejection you cannot apply again with the same app.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+    "quote": "won't be able to re-apply for Development tier"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "reapply",
+   "text": "Requests marked Insufficient Details can be sent again without a new app.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide",
+    "quote": "without creating a new application"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "sixty",
+   "text": "Access tokens last 60 days.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+    "quote": "60-day lifespan"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "disc",
+   "text": "LinkedIn's sign-in server lists only the three identity scopes and no self-registration.",
+   "kind": "tested",
+   "evidence": {
+    "url": "https://www.linkedin.com/oauth/.well-known/openid-configuration",
+    "quote": "scopes_supported"
+   },
+   "status": "tested",
+   "why": "We called https://www.linkedin.com/oauth/.well-known/openid-configuration on 2026-12-25."
+  },
+  {
+   "id": "effort",
+   "text": "About an hour for the open products. Two to three days of work, plus two waits, for company pages.",
+   "kind": "estimate",
+   "status": "estimate",
+   "why": "Our estimate. No provider publishes this."
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Will your app get refresh tokens?",
+   "how": "LinkedIn's sign-in page describes refresh tokens but not every app gets them. Assume you will not, and ask in the access request."
+  },
+  {
+   "question": "How long does a Community Management review take?",
+   "how": "LinkedIn does not say. Its support guide gives 30 business days, but only for an Advertising API upgrade, so do not plan around that number. Ask in the vetting contact form after you apply."
+  },
+  {
+   "question": "What is the real approval rate?",
+   "how": "LinkedIn does not publish one. Do not promise company-page features to customers until the development tier is approved."
+  }
+ ],
+ "slug": "linkedin",
+ "origin": "checked",
+ "checkedAt": "2026-12-25",
+ "probes": [
+  {
+   "name": "Sign-in discovery",
+   "url": "https://www.linkedin.com/oauth/.well-known/openid-configuration",
+   "result": "no",
+   "finding": "Live. Lists openid, profile and email only. No registration endpoint.",
+   "at": "2026-12-25T14:10:00Z"
+  }
+ ]
+}

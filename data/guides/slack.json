@@ -1,0 +1,469 @@
+{
+ "name": "Slack",
+ "domain": "slack.com",
+ "officialDomains": [
+  "slack.com",
+  "slack.dev"
+ ],
+ "summary": "Creating the app takes minutes and other companies can install it the same day. The catch is reading messages: until Slack's Marketplace approves you, message history is cut to one request a minute.",
+ "ownApp": {
+  "managed": "yes",
+  "text": "Composio has two managed Slack apps. Standard is approved by Slack and gets higher limits, but it does not receive four message triggers. Register your own when you need those triggers under your own name, or other scopes."
+ },
+ "nextAction": {
+  "label": "Open Slack's create-app page",
+  "url": "https://api.slack.com/apps?new_app=1",
+  "why": "Step 1 has a version of this link with the settings already filled in."
+ },
+ "paths": [
+  {
+   "id": "post",
+   "label": "Post messages and reply to mentions",
+   "scopes": [
+    "chat:write",
+    "app_mentions:read"
+   ],
+   "answer": "Launch without a review. Slack still says commercial apps belong in its Marketplace, so treat unlisted as your pilot, not your end state.",
+   "stages": [
+    {
+     "name": "Your workspace",
+     "reach": "self",
+     "limit": "One workspace, full features",
+     "gate": {
+      "kind": "none",
+      "text": "Create the app from a manifest and install it.",
+      "handsOn": {
+       "text": "15 minutes",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "manifest"
+     ]
+    },
+    {
+     "name": "Any workspace, unlisted",
+     "reach": "all",
+     "limit": "Some companies only allow Marketplace apps",
+     "gate": {
+      "kind": "switch",
+      "text": "Click Activate Public Distribution.",
+      "handsOn": {
+       "text": "1 to 2 hours for the install flow",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "switch",
+      "blockedorgs"
+     ]
+    },
+    {
+     "name": "Slack Marketplace",
+     "reach": "all",
+     "limit": "Companies that only allow listed apps can install it too",
+     "gate": {
+      "kind": "review",
+      "text": "Marketplace review. You need 10 active workspaces before you can even submit.",
+      "handsOn": {
+       "text": "2 to 4 days of preparation",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "Up to 10 business days, then up to 10 weeks",
+       "days": 84,
+       "basis": "stated"
+      },
+      "optional": true
+     },
+     "claims": [
+      "ten",
+      "review"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "read",
+   "label": "Read channel history",
+   "scopes": [
+    "channels:history",
+    "groups:history"
+   ],
+   "answer": "You can pilot this week, but at one request a minute and 15 messages at a time. Full speed needs Marketplace approval, which can take about three months from the day you submit.",
+   "stages": [
+    {
+     "name": "Your workspace",
+     "reach": "self",
+     "limit": "Full rate limits, because internal apps are exempt",
+     "gate": {
+      "kind": "none",
+      "text": "Create the app from a manifest and install it.",
+      "handsOn": {
+       "text": "15 minutes",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "manifest",
+      "throttle"
+     ]
+    },
+    {
+     "name": "Pilot customers, unlisted",
+     "reach": "some",
+     "limit": "1 history request a minute, 15 messages each",
+     "gate": {
+      "kind": "switch",
+      "text": "Click Activate Public Distribution.",
+      "handsOn": {
+       "text": "1 to 2 hours for the install flow",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "None",
+       "days": 0,
+       "basis": "estimate"
+      }
+     },
+     "claims": [
+      "switch",
+      "throttle",
+      "fifteen"
+     ]
+    },
+    {
+     "name": "Slack Marketplace",
+     "reach": "all",
+     "limit": "Normal rate limits",
+     "gate": {
+      "kind": "review",
+      "text": "Marketplace review. You need 10 active workspaces before you can even submit.",
+      "handsOn": {
+       "text": "2 to 4 days of preparation",
+       "days": 0,
+       "basis": "estimate"
+      },
+      "wait": {
+       "text": "Up to 10 business days, then up to 10 weeks",
+       "days": 84,
+       "basis": "stated"
+      }
+     },
+     "claims": [
+      "ten",
+      "review"
+     ]
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Create the app from a filled-in manifest",
+   "owner": "agent",
+   "detail": "An agent can write the manifest. You open the link, choose a workspace and confirm. Start with the fewest scopes you can. Reviewers send apps back for scopes they cannot see in use.",
+   "time": "5 minutes",
+   "kit": {
+    "label": "Create-app link",
+    "kind": "link",
+    "body": "https://api.slack.com/apps?new_app=1&manifest_json=%7B%22display_information%22%3A%7B%22name%22%3A%22{{app|url}}%22%7D%2C%22features%22%3A%7B%22bot_user%22%3A%7B%22display_name%22%3A%22{{app|url}}%22%7D%7D%2C%22oauth_config%22%3A%7B%22redirect_urls%22%3A%5B%22{{redirect|url}}%22%5D%2C%22scopes%22%3A%7B%22bot%22%3A%5B%22chat%3Awrite%22%2C%22app_mentions%3Aread%22%5D%7D%7D%7D"
+   },
+   "claims": [
+    "manifest",
+    "leastscope"
+   ]
+  },
+  {
+   "title": "Turn on public distribution",
+   "owner": "you",
+   "detail": "In the app settings, open Manage Distribution, finish the checklist and activate it. Turning it off later removes the app from every customer workspace, so do not use it as a pause button.",
+   "time": "5 minutes",
+   "link": {
+    "label": "Your Slack apps",
+    "url": "https://api.slack.com/apps"
+   },
+   "claims": [
+    "switch"
+   ]
+  },
+  {
+   "title": "Design around the history limit during your pilot",
+   "owner": "agent",
+   "detail": "At one request a minute you cannot backfill a busy channel. Listen for new messages with events and store what you need as it arrives, instead of polling for history.",
+   "time": "Half a day",
+   "paths": [
+    "read"
+   ],
+   "claims": [
+    "throttle",
+    "fifteen"
+   ]
+  },
+  {
+   "title": "Get to 10 active workspaces",
+   "owner": "you",
+   "detail": "This gate comes before the review queue, and it is easy to miss. Slack counts workspaces used in the past 28 days, and test sandboxes do not count. You can charge customers during this period.",
+   "time": "As long as your sales take",
+   "claims": [
+    "ten",
+    "mau",
+    "charge"
+   ]
+  },
+  {
+   "title": "Prepare the submission",
+   "owner": "agent",
+   "detail": "An agent can draft the scope reasons, privacy policy additions and support page. You record the video, because it has to show a real install from start to uninstall.",
+   "time": "1 to 2 days",
+   "kit": {
+    "label": "Scope reasons to adapt",
+    "kind": "text",
+    "body": "{{app}} by {{company}}\n\nEdit every line so it is true for your product before you submit.\n\nchat:write\nUsed to post the answer in the thread where a person asked for it. {{app}} does not post anywhere it was not invited.\n\napp_mentions:read\nUsed to notice when someone mentions {{app}}. Without it the app cannot respond.\n\nData handling\n{{company}} does not use Slack data to train models. Message text is kept only as long as needed to answer. People can ask for deletion at {{site}}."
+   },
+   "claims": [
+    "video",
+    "llm",
+    "leastscope"
+   ]
+  },
+  {
+   "title": "Submit and answer feedback",
+   "owner": "provider",
+   "detail": "The first pass checks that the listing is complete and the app installs. The second tests what it does. Each round of changes can send you back, so reply quickly.",
+   "time": "Up to 10 business days, then up to 10 weeks",
+   "claims": [
+    "review"
+   ]
+  }
+ ],
+ "blockers": [
+  {
+   "when": "History calls start returning rate_limited",
+   "then": "You are on the unlisted limit. Move to events, and start the Marketplace process. Slack's terms also cover templated apps that customers create in their own workspace, so check them before you use that as a workaround.",
+   "claims": [
+    "throttle",
+    "terms"
+   ]
+  },
+  {
+   "when": "A customer's IT team blocks the install",
+   "then": "Some workspaces only let admins install, or only allow Marketplace apps. Ask for an admin approval and send them your scope reasons and privacy page.",
+   "claims": [
+    "blockedorgs"
+   ]
+  },
+  {
+   "when": "Your use case needs broad message access",
+   "then": "Slack says it is unlikely to approve that without a clear reason. Narrow to channels the bot is invited to before you submit.",
+   "claims": [
+    "broad"
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "manifest",
+   "text": "A link can open Slack's create-app screen with a manifest already loaded.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://docs.slack.dev/app-manifests/",
+    "quote": "new_app=1&manifest_json="
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "switch",
+   "text": "Unlisted distribution to other workspaces is a button in the app settings.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://docs.slack.dev/app-management/distribution/",
+    "quote": "Click Activate Public Distribution"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "throttle",
+   "text": "Unlisted apps get 1 history request per minute. Internal apps and Marketplace apps keep the normal limit.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://docs.slack.dev/reference/methods/conversations.history/",
+    "quote": "Tier 1 instead of Tier 3"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "fifteen",
+   "text": "Unlisted apps get at most 15 messages per history request.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://docs.slack.dev/apis/web-api/rate-limits/",
+    "quote": "at most 15 messages per request"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "ten",
+   "text": "You need the app installed on 10 or more active workspaces before you can submit. Active means used in the past 28 days.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+    "quote": "10 or more active workspaces"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "mau",
+   "text": "Slack's guidelines also mention 20 monthly active users, and say sandboxes do not count.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+    "quote": "20 monthly active users"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "review",
+   "text": "First feedback takes up to 10 business days. The functional review takes up to 10 weeks for a new app.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+    "quote": "up to 10 weeks for new submissions"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "video",
+   "text": "New submissions need a short video of the full install and OAuth flow.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+    "quote": "A short video demo is required"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "llm",
+   "text": "Apps that use Slack data to train large language models are not accepted.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+    "quote": "train Large Language Models"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "broad",
+   "text": "Slack is unlikely to approve broad access to message data without a clear use case.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+    "quote": "unlikely to approve broad access"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "leastscope",
+   "text": "Scopes for features that reviewers cannot test are not approved.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+    "quote": "only approve scopes related to functionality we can test"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "charge",
+   "text": "You may charge customers before the app is approved.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+    "quote": "offer paid plans before"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "terms",
+   "text": "Slack's terms name the Marketplace as the proper channel for commercial apps, including templated custom apps.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps/",
+    "quote": "only appropriate channel"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "blockedorgs",
+   "text": "Some workspaces let only admins install apps, or allow only Marketplace apps.",
+   "kind": "sourced",
+   "evidence": {
+    "url": "https://docs.slack.dev/app-management/distribution/",
+    "quote": "restrict app installation"
+   },
+   "status": "matched",
+   "why": "The quoted words and numbers are on the provider's own page."
+  },
+  {
+   "id": "effort",
+   "text": "About half a day to reach a pilot, plus two to four days to prepare a Marketplace submission.",
+   "kind": "estimate",
+   "status": "estimate",
+   "why": "Our estimate. No provider publishes this."
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Do installs from before May 29, 2025 keep the old limits?",
+   "how": "Slack's method page and changelog say yes. An older copy of the notice on api.slack.com says they would lose them on March 3, 2026. It does not affect a new app. If you have an older one, check the headers on a real call."
+  },
+  {
+   "question": "How strictly are unlisted commercial apps enforced?",
+   "how": "The terms are clear but we found no published enforcement process. Plan to list if Slack matters to your revenue."
+  }
+ ],
+ "slug": "slack",
+ "origin": "checked",
+ "checkedAt": "2026-12-25",
+ "probes": [
+  {
+   "name": "Sign-in discovery",
+   "url": "https://slack.com/.well-known/openid-configuration",
+   "result": "yes",
+   "finding": "Live. Covers Sign in with Slack only. It does not advertise self-registration.",
+   "at": "2026-12-25T14:10:00Z"
+  }
+ ]
+}
