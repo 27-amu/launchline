@@ -4,7 +4,6 @@
 
 Look up an app and see how long it takes to get an OAuth app ready for real customers, what blocks it, and what to do next. Type an app that is not in the library, and an agent researches it while you watch.
 
-- **Live app:** _add your link_
 - **Demo path:** open Gmail and switch between the two jobs, open "What we checked", then type an app you have never used.
 
 ## The problem this solves
@@ -41,7 +40,7 @@ cp .env.example .env.local   # add GEMINI_API_KEY or ANTHROPIC_API_KEY
 npm run dev                  # http://localhost:3000
 ```
 
-The library works without a key. Only live research needs one. If the server has no key, the page asks visitors for their own and uses it for that run only. The hosted demo is set up that way.
+The library works without a key. Only live research needs one. If the server has no key, the page asks visitors for their own and uses it for that run only.
 
 | Command | What it does |
 | --- | --- |
